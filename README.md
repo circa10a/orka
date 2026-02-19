@@ -54,7 +54,7 @@ All in a **single Python package** that installs in seconds. No cluster setup, n
 
 ```bash
 # Clone the repository
-git clone <repo-url> && cd kuberfuckies
+git clone https://github.com/circa10a/orka.git && cd orka
 
 # Install Orka
 pip install -e .
