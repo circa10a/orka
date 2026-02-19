@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orka Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
+    <style>
+        /* ============================================================
+           Orka Dashboard — Dark Theme CSS
+           ============================================================ */
+        
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-hover: #30363d;
+            --border: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #484f58;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --green: #3fb950;
+            --green-dim: #238636;
+            --yellow: #d29922;
+            --red: #f85149;
+            --purple: #bc8cff;
+            --orange: #f0883e;
+            --cyan: #39d2c0;
+            --radius: 8px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.3);
+            --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ---- Layout ---- */
+        .layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 56px 1fr;
+            min-height: 100vh;
+        }
+
+        /* ---- Header ---- */
+        .header {
+            grid-column: 1 / -1;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 16px;
+            z-index: 10;
+        }
+        .header .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header .logo span { font-size: 24px; }
+        .header .status-badge {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .header .status-badge.running {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--green);
+            border: 1px solid rgba(63, 185, 80, 0.3);
+        }
+        .header .status-badge.stopped {
+            background: rgba(248, 81, 73, 0.15);
+            color: var(--red);
+            border: 1px solid rgba(248, 81, 73, 0.3);
+        }
+        .header .spacer { flex: 1; }
+        .header .version {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-family: var(--mono);
+        }
+        .header .api-link {
+            color: var(--text-secondary);
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .header .api-link:hover { color: var(--accent); }
+
+        /* ---- Sidebar ---- */
+        .sidebar {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+        .sidebar .section-label {
+            padding: 8px 20px 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+        .sidebar .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-left: 2px solid transparent;
+        }
+        .sidebar .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .sidebar .nav-item.active {
+            color: var(--accent);
+            background: rgba(88, 166, 255, 0.08);
+            border-left-color: var(--accent);
+        }
+        .sidebar .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+        .sidebar .nav-item .badge {
+            margin-left: auto;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-family: var(--mono);
+        }
+
+        /* ---- Main Content ---- */
+        .main {
+            padding: 24px;
+            overflow-y: auto;
+        }
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-title .icon { font-size: 28px; }
+
+        /* ---- Stats Cards ---- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: border-color 0.15s;
+        }
+        .stat-card:hover { border-color: var(--accent); }
+        .stat-card .label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            font-family: var(--mono);
+        }
+        .stat-card .sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ---- Tables ---- */
+        .table-wrapper {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .table-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .table-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .table-header .count {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        .table-header .spacer { flex: 1; }
+        .table-header .btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .table-header .btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-tertiary);
+        }
+        td {
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(88, 166, 255, 0.04); }
+
+        /* ---- Status Badges ---- */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .status .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .status.running .dot, .status.healthy .dot, .status.succeeded .dot { background: var(--green); }
+        .status.deploying .dot, .status.pending .dot, .status.starting .dot, .status.restarting .dot { background: var(--yellow); }
+        .status.degraded .dot { background: var(--orange); }
+        .status.failed .dot, .status.unhealthy .dot, .status.error .dot { background: var(--red); }
+        .status.stopped .dot, .status.terminated .dot { background: var(--text-muted); }
+
+        .status.running { color: var(--green); }
+        .status.healthy { color: var(--green); }
+        .status.succeeded { color: var(--green); }
+        .status.deploying, .status.pending, .status.starting, .status.restarting { color: var(--yellow); }
+        .status.degraded { color: var(--orange); }
+        .status.failed, .status.unhealthy, .status.error { color: var(--red); }
+        .status.stopped, .status.terminated { color: var(--text-muted); }
+
+        /* ---- Misc ---- */
+        .mono { font-family: var(--mono); font-size: 13px; }
+        .dim { color: var(--text-muted); }
+        .accent { color: var(--accent); }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+        .empty-state p { font-size: 15px; margin-bottom: 8px; }
+        .empty-state code {
+            font-family: var(--mono);
+            background: var(--bg-tertiary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        /* Action buttons in tables */
+        .action-btn {
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-right: 4px;
+        }
+        .action-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .action-btn.danger:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        /* ---- Events feed ---- */
+        .event-feed {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .event-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+        .event-item:last-child { border-bottom: none; }
+        .event-item .time { color: var(--text-muted); font-family: var(--mono); white-space: nowrap; }
+        .event-item .sev { font-weight: 600; width: 60px; }
+        .event-item .sev.info { color: var(--accent); }
+        .event-item .sev.warning { color: var(--yellow); }
+        .event-item .sev.error { color: var(--red); }
+        .event-item .msg { color: var(--text-secondary); flex: 1; }
+        .event-item .resource { color: var(--purple); font-family: var(--mono); }
+
+        /* ---- Logs ---- */
+        .log-viewer {
+            background: #0a0e14;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1.6;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: var(--text-secondary);
+        }
+
+        /* Refresh indicator */
+        .refresh-indicator {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .refresh-indicator .spinner {
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo"><span>🐋</span> Orka</div>
+            <div id="cluster-status" class="status-badge stopped">●  connecting...</div>
+            <div class="spacer"></div>
+            <div class="refresh-indicator">
+                <div class="spinner"></div>
+                <span>Auto-refresh</span>
+            </div>
+            <a href="/api/docs" target="_blank" class="api-link">API Docs →</a>
+            <div id="version" class="version"></div>
+        </header>
+
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="section-label">Overview</div>
+            <div class="nav-item active" data-page="overview">
+                <span class="icon">📊</span> Dashboard
+            </div>
+            
+            <div class="section-label">Workloads</div>
+            <div class="nav-item" data-page="apps">
+                <span class="icon">📦</span> Apps
+                <span id="apps-count" class="badge">0</span>
+            </div>
+            <div class="nav-item" data-page="instances">
+                <span class="icon">🔲</span> Instances
+                <span id="instances-count" class="badge">0</span>
+            </div>
+            <div class="nav-item" data-page="jobs">
+                <span class="icon">⚡</span> Jobs
+                <span id="jobs-count" class="badge">0</span>
+            </div>
+
+            <div class="section-label">Networking</div>
+            <div class="nav-item" data-page="services">
+                <span class="icon">🌐</span> Services
+                <span id="services-count" class="badge">0</span>
+            </div>
+
+            <div class="section-label">Configuration</div>
+            <div class="nav-item" data-page="configs">
+                <span class="icon">⚙️</span> Configs
+                <span id="configs-count" class="badge">0</span>
+            </div>
+            <div class="nav-item" data-page="secrets">
+                <span class="icon">🔑</span> Secrets
+                <span id="secrets-count" class="badge">0</span>
+            </div>
+            <div class="nav-item" data-page="volumes">
+                <span class="icon">💾</span> Volumes
+                <span id="volumes-count" class="badge">0</span>
+            </div>
+
+            <div class="section-label">Cluster</div>
+            <div class="nav-item" data-page="namespaces">
+                <span class="icon">📁</span> Namespaces
+                <span id="namespaces-count" class="badge">0</span>
+            </div>
+            <div class="nav-item" data-page="events">
+                <span class="icon">📋</span> Events
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main" id="main-content">
+            <!-- Content is rendered by JavaScript -->
+        </main>
+    </div>
+
+    <script>
+        // ============================================================
+        // Orka Dashboard JavaScript
+        // ============================================================
+        
+        const API = '/api/v1';
+        let currentPage = 'overview';
+        let clusterData = {};
+        let refreshTimer = null;
+
+        // ---- API helpers ----
+        async function api(path) {
+            try {
+                const resp = await fetch(API + path);
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                return await resp.json();
+            } catch (e) {
+                console.error('API error:', e);
+                return null;
+            }
+        }
+
+        async function apiPost(path, data = {}) {
+            try {
+                const resp = await fetch(API + path, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await resp.json();
+            } catch (e) {
+                console.error('API error:', e);
+                return null;
+            }
+        }
+
+        async function apiPut(path, data = {}) {
+            try {
+                const resp = await fetch(API + path, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await resp.json();
+            } catch (e) {
+                console.error('API error:', e);
+                return null;
+            }
+        }
+
+        async function apiDelete(path) {
+            try {
+                const resp = await fetch(API + path, { method: 'DELETE' });
+                return await resp.json();
+            } catch (e) {
+                console.error('API error:', e);
+                return null;
+            }
+        }
+
+        // ---- Status helpers ----
+        function statusBadge(status) {
+            return `<span class="status ${status}"><span class="dot"></span>${status}</span>`;
+        }
+
+        function formatAge(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+            if (seconds < 60) return seconds + 's';
+            if (seconds < 3600) return Math.floor(seconds / 60) + 'm';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + 'h';
+            return Math.floor(seconds / 86400) + 'd';
+        }
+
+        function formatUptime(seconds) {
+            if (!seconds) return '-';
+            if (seconds < 60) return Math.floor(seconds) + 's';
+            if (seconds < 3600) return Math.floor(seconds / 60) + 'm ' + Math.floor(seconds % 60) + 's';
+            if (seconds < 86400) {
+                const h = Math.floor(seconds / 3600);
+                const m = Math.floor((seconds % 3600) / 60);
+                return h + 'h ' + m + 'm';
+            }
+            const d = Math.floor(seconds / 86400);
+            const h = Math.floor((seconds % 86400) / 3600);
+            return d + 'd ' + h + 'h';
+        }
+
+        // ---- Data fetching ----
+        async function fetchAll() {
+            const [status, stats, apps, instances, services, events] = await Promise.all([
+                api('/status'),
+                api('/stats'),
+                api('/apps'),
+                api('/instances'),
+                api('/services'),
+                api('/events?limit=50'),
+            ]);
+
+            clusterData = { status, stats, apps, instances, services, events };
+            updateHeader();
+            updateSidebar();
+            renderPage();
+        }
+
+        function updateHeader() {
+            const s = clusterData.status;
+            if (!s) return;
+            
+            const badge = document.getElementById('cluster-status');
+            badge.textContent = '●  ' + (s.status || 'unknown');
+            badge.className = 'status-badge ' + (s.status || 'stopped');
+            
+            document.getElementById('version').textContent = 'v' + (s.version || '?');
+        }
+
+        function updateSidebar() {
+            const s = clusterData.stats;
+            if (!s) return;
+            
+            document.getElementById('apps-count').textContent = s.apps || 0;
+            document.getElementById('instances-count').textContent = s.instances || 0;
+            document.getElementById('services-count').textContent = s.services || 0;
+            document.getElementById('namespaces-count').textContent = s.namespaces || 0;
+            document.getElementById('secrets-count').textContent = s.secrets || 0;
+            document.getElementById('configs-count').textContent = s.configs || 0;
+            document.getElementById('volumes-count').textContent = s.volumes || 0;
+            document.getElementById('jobs-count').textContent = s.jobs || 0;
+        }
+
+        // ---- Page rendering ----
+        function renderPage() {
+            const el = document.getElementById('main-content');
+            
+            switch (currentPage) {
+                case 'overview': el.innerHTML = renderOverview(); break;
+                case 'apps': el.innerHTML = renderApps(); break;
+                case 'instances': el.innerHTML = renderInstances(); break;
+                case 'services': el.innerHTML = renderServices(); break;
+                case 'events': el.innerHTML = renderEvents(); break;
+                case 'namespaces': renderNamespaces(el); break;
+                case 'secrets': renderSecrets(el); break;
+                case 'configs': renderConfigs(el); break;
+                case 'volumes': renderVolumes(el); break;
+                case 'jobs': el.innerHTML = renderJobs(); break;
+                default: el.innerHTML = renderOverview();
+            }
+        }
+
+        function renderOverview() {
+            const s = clusterData.status || {};
+            const stats = clusterData.stats || {};
+            const apps = (clusterData.apps?.items || []);
+            const events = (clusterData.events?.items || []).slice(0, 10);
+
+            return `
+                <div class="page-title"><span class="icon">📊</span> Dashboard</div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="label">Apps</div>
+                        <div class="value" style="color: var(--accent)">${stats.apps || 0}</div>
+                        <div class="sub">${stats.running_instances || 0} instances running</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Instances</div>
+                        <div class="value" style="color: var(--green)">${stats.running_instances || 0}</div>
+                        <div class="sub">${stats.instances || 0} total</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Services</div>
+                        <div class="value" style="color: var(--purple)">${stats.services || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Uptime</div>
+                        <div class="value" style="color: var(--cyan); font-size: 24px">${formatUptime(s.uptime_seconds)}</div>
+                        <div class="sub">Since ${s.started_at ? new Date(s.started_at).toLocaleString() : '-'}</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+                    <div class="table-wrapper">
+                        <div class="table-header">
+                            <h3>Applications</h3>
+                            <span class="count">${apps.length} total</span>
+                        </div>
+                        ${apps.length ? `
+                            <table>
+                                <thead><tr><th>Name</th><th>Status</th><th>Ready</th><th>Image</th></tr></thead>
+                                <tbody>
+                                    ${apps.map(a => `
+                                        <tr>
+                                            <td><strong>${a.name}</strong><br><span class="dim">${a.namespace}</span></td>
+                                            <td>${statusBadge(a.status)}</td>
+                                            <td class="mono">${a.ready_replicas}/${a.replicas}</td>
+                                            <td class="mono dim">${(a.image || '').substring(0, 30)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        ` : `
+                            <div class="empty-state">
+                                <div class="icon">📦</div>
+                                <p>No apps deployed yet</p>
+                                <p><code>orka deploy --image nginx --name web</code></p>
+                            </div>
+                        `}
+                    </div>
+
+                    <div class="table-wrapper">
+                        <div class="table-header">
+                            <h3>Recent Events</h3>
+                            <span class="count">${events.length} shown</span>
+                        </div>
+                        <div class="event-feed">
+                            ${events.length ? events.map(e => `
+                                <div class="event-item">
+                                    <span class="time">${formatAge(e.timestamp)}</span>
+                                    <span class="sev ${e.severity}">${e.severity}</span>
+                                    <span class="resource">${e.resource_type}/${e.resource_name}</span>
+                                    <span class="msg">${e.message}</span>
+                                </div>
+                            `).join('') : '<div class="empty-state"><p>No events yet</p></div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderApps() {
+            const apps = clusterData.apps?.items || [];
+            return `
+                <div class="page-title"><span class="icon">📦</span> Applications</div>
+                <div class="table-wrapper">
+                    <div class="table-header">
+                        <h3>All Apps</h3>
+                        <span class="count">${apps.length} total</span>
+                        <div class="spacer"></div>
+                        <button class="btn" onclick="refreshData()">↻ Refresh</button>
+                    </div>
+                    ${apps.length ? `
+                        <table>
+                            <thead><tr>
+                                <th>Name</th><th>Namespace</th><th>Image</th><th>Status</th>
+                                <th>Ready</th><th>Strategy</th><th>Age</th><th>Actions</th>
+                            </tr></thead>
+                            <tbody>
+                                ${apps.map(a => `
+                                    <tr>
+                                        <td><strong>${a.name}</strong></td>
+                                        <td class="dim">${a.namespace}</td>
+                                        <td class="mono" style="font-size:12px">${a.image || '-'}</td>
+                                        <td>${statusBadge(a.status)}</td>
+                                        <td class="mono">${a.ready_replicas}/${a.replicas}</td>
+                                        <td class="dim">${a.strategy || 'rolling'}</td>
+                                        <td class="dim">${formatAge(a.created_at)}</td>
+                                        <td>
+                                            <button class="action-btn" onclick="scaleApp('${a.name}','${a.namespace}')">Scale</button>
+                                            <button class="action-btn" onclick="restartApp('${a.name}','${a.namespace}')">Restart</button>
+                                            <button class="action-btn danger" onclick="deleteApp('${a.name}','${a.namespace}')">Delete</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    ` : `
+                        <div class="empty-state">
+                            <div class="icon">📦</div>
+                            <p>No apps deployed</p>
+                            <p>Deploy with: <code>orka deploy --image nginx --name web</code></p>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderInstances() {
+            const instances = clusterData.instances?.items || [];
+            return `
+                <div class="page-title"><span class="icon">🔲</span> Instances</div>
+                <div class="table-wrapper">
+                    <div class="table-header">
+                        <h3>All Instances</h3>
+                        <span class="count">${instances.length} total</span>
+                    </div>
+                    ${instances.length ? `
+                        <table>
+                            <thead><tr>
+                                <th>Name</th><th>App</th><th>Namespace</th><th>Status</th>
+                                <th>IP</th><th>Restarts</th><th>CPU</th><th>Memory</th><th>Age</th>
+                            </tr></thead>
+                            <tbody>
+                                ${instances.map(i => `
+                                    <tr>
+                                        <td class="mono">${i.name}</td>
+                                        <td><strong>${i.app_name}</strong></td>
+                                        <td class="dim">${i.namespace}</td>
+                                        <td>${statusBadge(i.status)}</td>
+                                        <td class="mono dim">${i.ip_address || '-'}</td>
+                                        <td class="mono">${i.restart_count || 0}</td>
+                                        <td class="mono">${(i.cpu_usage || 0).toFixed(1)}%</td>
+                                        <td class="mono">${(i.memory_usage_mb || 0).toFixed(1)}MB</td>
+                                        <td class="dim">${formatAge(i.created_at)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    ` : '<div class="empty-state"><div class="icon">🔲</div><p>No instances running</p></div>'}
+                </div>
+            `;
+        }
+
+        function renderServices() {
+            const services = clusterData.services?.items || [];
+            return `
+                <div class="page-title"><span class="icon">🌐</span> Services</div>
+                <div class="table-wrapper">
+                    <div class="table-header">
+                        <h3>All Services</h3>
+                        <span class="count">${services.length} total</span>
+                    </div>
+                    ${services.length ? `
+                        <table>
+                            <thead><tr>
+                                <th>Name</th><th>Namespace</th><th>App</th><th>Port</th>
+                                <th>Target Port</th><th>Type</th><th>Age</th><th>Actions</th>
+                            </tr></thead>
+                            <tbody>
+                                ${services.map(s => `
+                                    <tr>
+                                        <td><strong>${s.name}</strong></td>
+                                        <td class="dim">${s.namespace}</td>
+                                        <td class="accent">${s.app_name}</td>
+                                        <td class="mono">${s.port}</td>
+                                        <td class="mono">${s.target_port}</td>
+                                        <td class="dim">${s.service_type}</td>
+                                        <td class="dim">${formatAge(s.created_at)}</td>
+                                        <td>
+                                            <button class="action-btn danger" onclick="deleteService('${s.name}','${s.namespace}')">Delete</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    ` : '<div class="empty-state"><div class="icon">🌐</div><p>No services defined</p></div>'}
+                </div>
+            `;
+        }
+
+        function renderJobs() {
+            const jobs = clusterData.jobs?.items || [];
+            return `
+                <div class="page-title"><span class="icon">⚡</span> Jobs</div>
+                <div class="table-wrapper">
+                    <div class="table-header"><h3>All Jobs</h3></div>
+                    ${jobs?.length ? `
+                        <table>
+                            <thead><tr><th>Name</th><th>Image</th><th>Status</th><th>Schedule</th><th>Runs</th><th>Age</th></tr></thead>
+                            <tbody>${jobs.map(j => `
+                                <tr>
+                                    <td><strong>${j.name}</strong></td>
+                                    <td class="mono dim">${j.image}</td>
+                                    <td>${statusBadge(j.status)}</td>
+                                    <td class="mono">${j.schedule || '-'}</td>
+                                    <td class="mono">${j.run_count || 0}</td>
+                                    <td class="dim">${formatAge(j.created_at)}</td>
+                                </tr>
+                            `).join('')}</tbody>
+                        </table>
+                    ` : '<div class="empty-state"><div class="icon">⚡</div><p>No jobs</p></div>'}
+                </div>
+            `;
+        }
+
+        function renderEvents() {
+            const events = clusterData.events?.items || [];
+            return `
+                <div class="page-title"><span class="icon">📋</span> Events</div>
+                <div class="table-wrapper">
+                    <div class="table-header">
+                        <h3>Cluster Events</h3>
+                        <span class="count">${events.length} events</span>
+                    </div>
+                    <div class="event-feed" style="max-height: 600px">
+                        ${events.length ? events.map(e => `
+                            <div class="event-item">
+                                <span class="time">${formatAge(e.timestamp)} ago</span>
+                                <span class="sev ${e.severity}">${e.severity}</span>
+                                <span class="resource">${e.resource_type}/${e.resource_name}</span>
+                                <span class="msg">${e.message}</span>
+                            </div>
+                        `).join('') : '<div class="empty-state"><p>No events</p></div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function renderNamespaces(el) {
+            const data = await api('/namespaces');
+            const items = data?.items || [];
+            el.innerHTML = `
+                <div class="page-title"><span class="icon">📁</span> Namespaces</div>
+                <div class="table-wrapper">
+                    <div class="table-header"><h3>All Namespaces</h3><span class="count">${items.length}</span></div>
+                    <table>
+                        <thead><tr><th>Name</th><th>Labels</th><th>Age</th></tr></thead>
+                        <tbody>${items.map(n => `
+                            <tr>
+                                <td><strong>${n.name}</strong></td>
+                                <td class="dim">${Object.entries(n.labels || {}).map(([k,v]) => k+'='+v).join(', ') || '-'}</td>
+                                <td class="dim">${formatAge(n.created_at)}</td>
+                            </tr>
+                        `).join('')}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function renderSecrets(el) {
+            const data = await api('/secrets');
+            const items = data?.items || [];
+            el.innerHTML = `
+                <div class="page-title"><span class="icon">🔑</span> Secrets</div>
+                <div class="table-wrapper">
+                    <div class="table-header"><h3>All Secrets</h3><span class="count">${items.length}</span></div>
+                    ${items.length ? `
+                        <table>
+                            <thead><tr><th>Name</th><th>Namespace</th><th>Keys</th><th>Age</th></tr></thead>
+                            <tbody>${items.map(s => `
+                                <tr>
+                                    <td><strong>${s.name}</strong></td>
+                                    <td class="dim">${s.namespace}</td>
+                                    <td class="mono dim">${Object.keys(s.data || {}).join(', ')}</td>
+                                    <td class="dim">${formatAge(s.created_at)}</td>
+                                </tr>
+                            `).join('')}</tbody>
+                        </table>
+                    ` : '<div class="empty-state"><div class="icon">🔑</div><p>No secrets</p></div>'}
+                </div>
+            `;
+        }
+
+        async function renderConfigs(el) {
+            const data = await api('/configs');
+            const items = data?.items || [];
+            el.innerHTML = `
+                <div class="page-title"><span class="icon">⚙️</span> Configs</div>
+                <div class="table-wrapper">
+                    <div class="table-header"><h3>All Configs</h3><span class="count">${items.length}</span></div>
+                    ${items.length ? `
+                        <table>
+                            <thead><tr><th>Name</th><th>Namespace</th><th>Keys</th><th>Age</th></tr></thead>
+                            <tbody>${items.map(c => `
+                                <tr>
+                                    <td><strong>${c.name}</strong></td>
+                                    <td class="dim">${c.namespace}</td>
+                                    <td class="mono dim">${Object.keys(c.data || {}).join(', ')}</td>
+                                    <td class="dim">${formatAge(c.created_at)}</td>
+                                </tr>
+                            `).join('')}</tbody>
+                        </table>
+                    ` : '<div class="empty-state"><div class="icon">⚙️</div><p>No configs</p></div>'}
+                </div>
+            `;
+        }
+
+        async function renderVolumes(el) {
+            const data = await api('/volumes');
+            const items = data?.items || [];
+            el.innerHTML = `
+                <div class="page-title"><span class="icon">💾</span> Volumes</div>
+                <div class="table-wrapper">
+                    <div class="table-header"><h3>All Volumes</h3><span class="count">${items.length}</span></div>
+                    ${items.length ? `
+                        <table>
+                            <thead><tr><th>Name</th><th>Namespace</th><th>Size</th><th>Driver</th><th>Age</th></tr></thead>
+                            <tbody>${items.map(v => `
+                                <tr>
+                                    <td><strong>${v.name}</strong></td>
+                                    <td class="dim">${v.namespace}</td>
+                                    <td class="mono">${v.size_mb}MB</td>
+                                    <td class="dim">${v.driver}</td>
+                                    <td class="dim">${formatAge(v.created_at)}</td>
+                                </tr>
+                            `).join('')}</tbody>
+                        </table>
+                    ` : '<div class="empty-state"><div class="icon">💾</div><p>No volumes</p></div>'}
+                </div>
+            `;
+        }
+
+        // ---- Actions ----
+        async function scaleApp(name, ns) {
+            const replicas = prompt(`Scale ${ns}/${name} to how many replicas?`, '3');
+            if (replicas !== null) {
+                await apiPut(`/apps/${ns}/${name}/scale`, { replicas: parseInt(replicas) });
+                refreshData();
+            }
+        }
+
+        async function restartApp(name, ns) {
+            if (confirm(`Restart ${ns}/${name}?`)) {
+                await apiPost(`/apps/${ns}/${name}/restart`);
+                refreshData();
+            }
+        }
+
+        async function deleteApp(name, ns) {
+            if (confirm(`Delete ${ns}/${name}? This will remove all instances.`)) {
+                await apiDelete(`/apps/${ns}/${name}`);
+                refreshData();
+            }
+        }
+
+        async function deleteService(name, ns) {
+            if (confirm(`Delete service ${ns}/${name}?`)) {
+                await apiDelete(`/services/${ns}/${name}`);
+                refreshData();
+            }
+        }
+
+        function refreshData() {
+            fetchAll();
+        }
+
+        // ---- Navigation ----
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                currentPage = item.dataset.page;
+                renderPage();
+            });
+        });
+
+        // ---- Init ----
+        fetchAll();
+        refreshTimer = setInterval(fetchAll, 5000);  // Auto-refresh every 5s
+    </script>
+</body>
+</html>

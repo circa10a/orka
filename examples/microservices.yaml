@@ -1,0 +1,165 @@
+# ============================================================
+# Microservices — Multi-service application stack
+# ============================================================
+# This demonstrates deploying multiple interconnected services
+# in a single manifest file.
+#
+# Deploy: orka deploy -f examples/microservices.yaml
+# Check:  orka apps -n microservices
+# Events: orka events -n microservices
+
+# --- Namespace ---
+kind: Namespace
+name: microservices
+
+---
+
+# --- Frontend ---
+kind: App
+name: frontend
+namespace: microservices
+labels:
+  tier: frontend
+  team: web
+spec:
+  image: nginx:alpine
+  replicas: 2
+  ports:
+    - container_port: 80
+      expose: true
+  env:
+    API_URL: http://api:3000
+    NODE_ENV: production
+  health:
+    http_path: /
+    http_port: 80
+  resources:
+    cpu: 0.25
+    memory: 128M
+
+---
+
+# --- API Service ---
+kind: App
+name: api
+namespace: microservices
+labels:
+  tier: backend
+  team: api
+spec:
+  image: python:3.12-slim
+  replicas: 3
+  command: ["python", "-m", "http.server", "3000"]
+  ports:
+    - container_port: 3000
+      expose: true
+  env:
+    DATABASE_URL: postgres://db:5432/myapp
+    REDIS_URL: redis://cache:6379
+    LOG_LEVEL: info
+  health:
+    tcp_port: 3000
+    interval_seconds: 10
+  resources:
+    cpu: 0.5
+    memory: 256M
+  autoscale:
+    enabled: true
+    min_replicas: 2
+    max_replicas: 8
+    cpu_threshold_percent: 70
+
+---
+
+# --- Cache ---
+kind: App
+name: cache
+namespace: microservices
+labels:
+  tier: cache
+spec:
+  image: redis:7-alpine
+  replicas: 1
+  ports:
+    - container_port: 6379
+  resources:
+    cpu: 0.25
+    memory: 128M
+  restart_policy: always
+
+---
+
+# --- Worker (background processor) ---
+kind: App
+name: worker
+namespace: microservices
+labels:
+  tier: worker
+spec:
+  image: python:3.12-slim
+  replicas: 2
+  command: ["python", "-c", "import time; [time.sleep(1) or print(f'Processing job...') for _ in iter(int, 1)]"]
+  env:
+    QUEUE_URL: redis://cache:6379
+    WORKER_CONCURRENCY: "4"
+  resources:
+    cpu: 0.5
+    memory: 512M
+
+---
+
+# --- Services ---
+kind: Service
+name: frontend-svc
+namespace: microservices
+spec:
+  app: frontend
+  port: 80
+  target_port: 80
+  type: nodeport
+
+---
+
+kind: Service
+name: api-svc
+namespace: microservices
+spec:
+  app: api
+  port: 3000
+  target_port: 3000
+  type: internal
+
+---
+
+kind: Service
+name: cache-svc
+namespace: microservices
+spec:
+  app: cache
+  port: 6379
+  target_port: 6379
+  type: internal
+
+---
+
+# --- Config ---
+kind: Config
+name: app-config
+namespace: microservices
+spec:
+  data:
+    LOG_FORMAT: json
+    MAX_CONNECTIONS: "100"
+    FEATURE_FLAG_NEW_UI: "true"
+
+---
+
+# --- Secret ---
+kind: Secret
+name: db-credentials
+namespace: microservices
+spec:
+  data:
+    DB_PASSWORD: supersecretpassword
+    DB_USER: appuser
+    API_KEY: sk-orka-abc123

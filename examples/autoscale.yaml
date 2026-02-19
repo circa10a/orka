@@ -1,0 +1,31 @@
+# ============================================================
+# Autoscaling App — Automatically scales based on metrics
+# ============================================================
+# Deploy: orka deploy -f examples/autoscale.yaml
+# Watch:  orka apps (observe replica count change)
+
+kind: App
+name: autoscale-demo
+namespace: default
+labels:
+  demo: autoscaling
+spec:
+  image: nginx:alpine
+  replicas: 2
+  ports:
+    - container_port: 80
+      expose: true
+  health:
+    http_path: /
+    http_port: 80
+    interval_seconds: 10
+  resources:
+    cpu: 0.25
+    memory: 128M
+  autoscale:
+    enabled: true
+    min_replicas: 2
+    max_replicas: 10
+    cpu_threshold_percent: 60
+    memory_threshold_percent: 75
+    cooldown_seconds: 30

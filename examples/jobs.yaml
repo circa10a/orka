@@ -1,0 +1,38 @@
+# ============================================================
+# Background Jobs — One-off and scheduled tasks
+# ============================================================
+# Deploy: orka deploy -f examples/jobs.yaml
+
+kind: Job
+name: database-migration
+namespace: default
+spec:
+  image: python:3.12-slim
+  command: ["python", "-c", "print('Running database migrations...'); import time; time.sleep(2); print('Migrations complete!')"]
+  timeout: 300
+  retries: 2
+
+---
+
+# Scheduled job (runs every 5 minutes)
+kind: Job
+name: cleanup-task
+namespace: default
+spec:
+  image: alpine:latest
+  command: ["sh", "-c", "echo 'Cleaning up temporary files...' && date"]
+  schedule: "*/5 * * * *"
+  timeout: 60
+
+---
+
+# Data backup job (runs daily at midnight)
+kind: Job
+name: nightly-backup
+namespace: default
+spec:
+  image: alpine:latest
+  command: ["sh", "-c", "echo 'Starting nightly backup...' && date && echo 'Backup complete!'"]
+  schedule: "0 0 * * *"
+  timeout: 3600
+  retries: 3

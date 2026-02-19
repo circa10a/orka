@@ -1,0 +1,27 @@
+# ============================================================
+# Hello World — Your first Orka deployment
+# ============================================================
+# Deploy: orka deploy -f examples/hello-world.yaml
+# Check:  orka apps
+# Logs:   orka logs hello-world
+# Delete: orka delete app hello-world
+
+kind: App
+name: hello-world
+namespace: default
+spec:
+  image: nginx:alpine
+  replicas: 1
+  ports:
+    - container_port: 80
+      expose: true
+  env:
+    APP_NAME: hello-world
+    GREETING: "Hello from Orka! 🐋"
+  health:
+    http_path: /
+    http_port: 80
+    interval_seconds: 30
+  resources:
+    cpu: 0.25
+    memory: 128M

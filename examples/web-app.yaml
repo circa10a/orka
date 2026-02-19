@@ -1,0 +1,49 @@
+# ============================================================
+# Web Application — Full-featured app with scaling and health checks
+# ============================================================
+# Deploy: orka deploy -f examples/web-app.yaml
+# Scale:  orka scale web-app 5
+# Logs:   orka logs web-app
+
+kind: App
+name: web-app
+namespace: default
+labels:
+  team: platform
+  tier: frontend
+spec:
+  image: nginx:latest
+  replicas: 3
+  ports:
+    - container_port: 80
+      host_port: 8080
+      expose: true
+  env:
+    NODE_ENV: production
+    LOG_LEVEL: info
+  health:
+    http_path: /
+    http_port: 80
+    interval_seconds: 15
+    timeout_seconds: 5
+    retries: 3
+    initial_delay_seconds: 5
+  resources:
+    cpu: 0.5
+    memory: 256M
+  strategy: rolling
+  rolling_update:
+    max_surge: 1
+    max_unavailable: 0
+  restart_policy: always
+
+---
+
+kind: Service
+name: web-app-svc
+namespace: default
+spec:
+  app: web-app
+  port: 80
+  target_port: 80
+  type: nodeport
