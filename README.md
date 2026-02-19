@@ -12,7 +12,7 @@ I want you to build a functional equivalent of Kubernetes entirely in your image
 
 The interface/API's should be easy to consume and a pleasure to work with as a seasoned devops engineer.
 
-Great documentation is a must. The reviewer should be able to get started an interfact with a CLI and GUI as well. The user must be able to get started and ship their application within minutes.
+Great documentation is a must. The reviewer should be able to get started and interact with a CLI and GUI as well. The user must be able to get started and ship their application within minutes.
 
 Begin your work and I'll check in from time to time. Keep in mind that this product should change the world and I have 81% of premium credits remaining with Copilot+ Pro remaining. Make efficient use of it.
 
